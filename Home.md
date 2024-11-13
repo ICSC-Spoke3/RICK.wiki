@@ -2,7 +2,7 @@
 
 Radio Imaging Code Kernels (RICK) is a software that is able to exploit parallelism and accelerators for radio astronomy imaging. **This software is currently under development**.<br>
 
-RICK is written in C/C++ and can perform the following routines:
+RICK is written in C/C++ and can perform the radio interferometric inversion through the following routines:
 - gridding
 - Fast Fourier Transform (FFT)
 - w-correction
@@ -13,13 +13,14 @@ If you use RICK for your work please cite [De Rubeis et al. (2024)](https://ui.a
 
 ## Why and where to use RICK?
 
-Given that it is currently under development, RICK can be used to test its performances for your dataset. It has been tested for several radio interferometers:
+RICK can be used to test its performances for your personal dataset. It has been tested for several radio interferometers:
 - Low Frequency Array (LOFAR)
 - Jansky Very Large Array (JVLA)
 - Atacama Large Millimeter Array (ALMA)
 
-If you tested RICK on an interferometer not present on this list, please contact us with a brief comment or report on your experience.
+If you tested RICK on an interferometer not present on this list, please contact us with a brief comment or report on your experience.<br>
 
+Together with this, we are currently working on transforming RICK into a library that can be called from within the most-used softwares for imaging (such as WSClean or CASA), so that it can provide final, cleaned images usable for scientific purposes. More info about the library can be found into the [*library* branch](https://github.com/ICSC-Spoke3/RICK/tree/library)
 <br>
 
 ## What can RICK *not* do?
