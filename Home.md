@@ -9,7 +9,7 @@ RICK is written in C/C++ and can perform the radio interferometric inversion thr
 
 It exploits the Message Passing Interface (MPI) and OpenMP for parallelism, and is able to run on both NVIDIA and AMD GPUs using CUDA, HIP, and OpenMP for GPU offloading.<br>
 
-If you use RICK for your work please cite [De Rubeis et al. (2024)](https://ui.adsabs.harvard.edu/abs/2024arXiv241107321D/abstract)
+If you use RICK for your work please cite [De Rubeis et al. (2024)](https://ui.adsabs.harvard.edu/abs/2024arXiv241107321D/abstract).
 
 ## Why and where to use RICK?
 
@@ -20,56 +20,57 @@ RICK can be used to test its performances for your personal dataset. It has been
 
 If you tested RICK on an interferometer not present on this list, please contact us with a brief comment or report on your experience.<br>
 
-Together with this, we are currently working on transforming RICK into a library that can be called from within the most-used softwares for imaging (such as WSClean or CASA), so that it can provide final, cleaned images usable for scientific purposes. More info about the library can be found into the [*library* branch](https://github.com/ICSC-Spoke3/RICK/tree/library)
+Together with this, we are currently working on transforming RICK into a C library that can be called from within the most-used softwares for imaging (such as WSClean or CASA), so that it can provide final, cleaned images usable for scientific purposes. More info about the library can be found into the [*library* branch](https://github.com/ICSC-Spoke3/RICK/tree/library).
 <br>
 
 ## What can RICK *not* do?
 
-Currently in RICK we have not yet implemented the following steps:
-
+Currently RICK we have not yet implemented the following steps:
 - there is not the possibility to separate the Stokes parameters
 - the flux scale is not physical
-- weighting
+- weighting (by default, *natural* weighting strategy is used)
 
-All these points will be added in future versions of RICK.
-
+Hopefully, once RICK will be available as an "extenal" library, all these points will be naturally take care by the main software used for imaging.
 <br>
 
 ## Preparing the dataset
 
-To be "digested" by RICK, the input Measurement Set must be written in binary. To do this, a Python script named `create_binMS.py` can be found in the `/scripts` directory. The supported format for MS input is the Measurement Set V2.0 standard. Given that the script needs to read some columns of the input data, we reccommend to use a Singularity image to deal with the `casacore` dependencies. You can find one [here](https://lofar-webdav.grid.sara.nl/software/shub_mirror/tikk3r/lofar-grid-hpccloud/lofar_sksp_v3.5_x86-64_generic_noavx512_ddf.sif?action=show). The script has to be modified with the input Measurement Set.
+To be "digested" by RICK, the input Measurement Set must be written into binary files. To do this, a Python script named `create_binMS.py` can be found in the `/scripts` directory. it uses [`Python Casacore`](https://github.com/casacore/python-casacore) to read the main information from the MS. The supported format for MS input is the Measurement Set V2.0 standard. Given that the script needs to read some columns of the input data, we recommend to use a Singularity image to deal with the `Casacore` dependencies, unless it is already installed on your machine. You can find one [here](https://lofar-webdav.grid.sara.nl/software/shub_mirror/tikk3r/lofar-grid-hpccloud/lofar_sksp_v3.5_x86-64_generic_noavx512_ddf.sif?action=show). The script has to be modified with your input Measurement Set, and desired name of columns to be selected for picking up the data.
 
 ## How to compile the code
 
-The latest version of the code is in the *merge* branch (soon this will be deprecated, and the up-to-date code will always be in the main branch). To compile it, you need first to specify in the Makefile the required configuration for the RICK execution.<br>
+The latest version of the code is in the *main* branch. To compile it, you need first to specify in the Makefile the required configuration for the RICK execution.<br>
 Here there is a brief explaination of each macro contained in the Makefile.
 - **Parallel FFT implementation**
-	- USE_FFTW: enables the usage of the FFTW library with pure MPI.
+	- USE_FFTW: enables the usage of the FFTW library with pure MPI (works only if MPI is active).
 	- HYBRID_FFTW: enables the usage of the hybrid FFT implementation with MPI+OpenMP using the FFTW library.
 	- USE_OMP: to switch on OpenMP parallelization.
 - **Activate pieces of the code to be performed**
-	- PHASE_ON: performs w-stacking phase correction.
+	- PHASE_ON: performs *w*-stacking phase correction.
 	- NORMALIZE_UVW: normalize $u$, $v$, and $w$ in case it is not done in the binMS.
 - **Select the gridding kernel**
 	- GAUSS: select a Gaussian gridding kernel.
 	- GAUSS_HI_PRECISION: select an high-precision Gaussian gridding kernel.
 	- KAISER_BESSEL: select a Kaiser-Bessel gridding kernel.
-- **GPU offloading options**
+- **GPU offloading options - NVIDIA**
 	- NVIDIA: NVIDIA macro, required for NVIDIA calls (*currently not required*).
 	- CUDACC: enables CUDA for GPU offloading.
 	- ACCOMP: enables OpenMP for GPU offloading.
 	- GPU_STACKING: enables the w-stacking step on GPUs. This can be required because, at the moment, RICK cannot do on GPUs both the reduce and the w-stacking (*currently not active*).
 	- NCCL_REDUCE: use the NCCL implementation of the reduce on NVIDIA GPUs.
-	- RCCL_REDUCE: use the accelerated implementation of the reduce on AMD GPU.
 	- CUFFTMP: enables the distributed FFT on GPUs.
-	- FULL_NVIDIA: enables the full-GPU version of the code. This feature is recommended to run the code full on NVIDIA GPUs, automatically activates the required macros.
+	- FULL_NVIDIA: enables the NVIDIA, full-GPU version of the code. This feature is recommended to run the code full on NVIDIA GPUs, automatically activates the required macros.
+- **GPU offloading options - AMD**
+	- HIPCC: enables HIP for GPU offloading
+	- _HIP_PLATFORM_AMD_: support for AMD GPUs.
+	- RCCL_REDUCE: use the accelerated implementation of the reduce on AMD GPU.
+	- FULL_AMD: enables the AMD, full-GPU version of the code. Currently this does not include the FFT, that will be done on the CPUs, given the lack of a distributed FFT library for AMD GPUs. This feature is recommended to run the code full on AMD GPUs.
 - **Output handling**
-	- FITSIO: enables the usage of CFITSIO library to write outputs in FITS format.
-	- PARALLELIO: enables the parallelization for final images writing (will be deprecated).
+	- FITSIO: enables the usage of CFITSIO library to write outputs in FITS format. Remeber to add the path to the local CFITSIO library to LD_LIBRARY_PATH
 	- WRITE_DATA: write the full 3D cube of gridded visibilities and its FFT transform (impacts the performance, use only for debugging or tests).
-	- WRITE_IMAGE: write the final images as output.
+	- WRITE_IMAGE: write the final images as output (recommend to always enable it to have output from code).
 - **Developing options** (can heavily impact the performances, so use them carefully!)
-	- DEBUG.
+	- DEBUG: debugging in the reduce-ring implementation.
 	- VERBOSE: enable verbose.
 
 **Be careful because there are some macros that are obviously not compatible with others. More detailed instructions will be given to choose the best combination of macros for your usage or architecture.**<br>
