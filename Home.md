@@ -9,7 +9,7 @@ RICK is written in C/C++ and can perform the radio interferometric inversion thr
 
 It exploits the Message Passing Interface (MPI) and OpenMP for parallelism, and is able to run on both NVIDIA and AMD GPUs using CUDA, HIP, and OpenMP for GPU offloading.<br>
 
-If you use RICK for your work please cite [De Rubeis et al. (2024)](https://ui.adsabs.harvard.edu/abs/2024arXiv241107321D/abstract).
+If you use RICK for your work please cite [De Rubeis et al. (2025)](https://ui.adsabs.harvard.edu/abs/2024arXiv241107321D/abstract).
 
 ## Why and where to use RICK?
 
